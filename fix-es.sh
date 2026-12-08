@@ -1,8 +1,16 @@
 #!/bin/bash
-echo "xpack.ml.enabled: false" | sudo tee -a /etc/elasticsearch/elasticsearch.yml
-sudo mkdir -p /etc/systemd/system/elasticsearch.service.d
-printf "[Service]\nTimeoutStartSec=300\n" | sudo tee /etc/systemd/system/elasticsearch.service.d/timeout.conf
-sudo systemctl daemon-reload
-sudo systemctl start elasticsearch
-curl http://127.0.0.1:9200
-sudo systemctl start kibana
+sudo rm -f /etc/elasticsearch/elasticsearch.keystore
+
+cat << 'EOF' | sudo tee /etc/elasticsearch/elasticsearch.yml
+path.data: /var/lib/elasticsearch
+path.logs: /var/log/elasticsearch
+network.host: 0.0.0.0
+http.port: 9200
+discovery.type: single-node
+xpack.security.enabled: false
+xpack.security.http.ssl.enabled: false
+xpack.security.transport.ssl.enabled: false
+xpack.ml.enabled: false
+EOF
+
+sudo systemctl restart elasticsearch kibana
